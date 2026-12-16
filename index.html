@@ -341,7 +341,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
 <script>document.getElementById('brandLogo').src=document.querySelector('link[rel="apple-touch-icon"]').href;</script>
   <span class="clock num" id="clock">--:--</span>
   <button type="button" class="btn sm chatbtn" id="chatBtn">💬<span class="cl"> Hội sành ăn</span></button>
-  <button type="button" class="btn sm" id="addBtn">+ Thêm quán</button>
+  <button type="button" class="btn sm" id="addBtn">+ Giới thiệu quán</button>
   <button type="button" class="acctbtn" id="acctBtn">Đăng nhập</button>
 </header>
 
@@ -409,7 +409,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
       <div id="mapSel"></div>
     </div>
   </section>
-  <footer class="note">Một số quán là dữ liệu mẫu để minh họa. Quán có nhãn "Quán thật" lấy từ OpenStreetMap contributors (giấy phép ODbL). Giờ theo múi giờ Việt Nam. <button type="button" class="lnk" id="privBtn">Quyền riêng tư</button></footer>
+  <footer class="note">Quán có nhãn "Quán thật" lấy từ OpenStreetMap contributors (giấy phép ODbL). Giờ theo múi giờ Việt Nam. <button type="button" class="lnk" id="privBtn">Quy định và quyền riêng tư</button></footer>
 </main>
 
 <div class="legacy" hidden>
@@ -718,7 +718,8 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
   }
   var data=[];
   function addP(r,mine){var p=mk(r,mine);p.i=data.length;if(mine){var ri=mineRows.indexOf(r);p.ri=ri<0?mineRows.length:ri;p.ward=(r[7]&&typeof r[7]==='object'&&typeof r[7].ward==='string')?r[7].ward:'';p.oward=(r[7]&&typeof r[7]==='object'&&typeof r[7].oward==='string')?r[7].oward:'';}else p.ward=sampleWard(p);p.newCat=(r[7]&&typeof r[7]==='object'&&r[7].newCat&&typeof r[7].newCat.l==='string')?r[7].newCat:null;data.push(p);}
-  RAW.forEach(function(r){addP(r,false);});
+  var SHOW_SAMPLE=false; /* đổi thành true để hiện lại quán mẫu */
+  if(SHOW_SAMPLE)RAW.forEach(function(r){addP(r,false);});
   var mineRows=[];
   try{mineRows=sb?[]:JSON.parse(localStorage.getItem(STORE)||'[]');}catch(e){mineRows=[];}
   if(!Array.isArray(mineRows))mineRows=[];
@@ -919,7 +920,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
   function ensureMap(){
     if(lmap||!window.maplibregl)return;
     try{
-      lmap=new maplibregl.Map({container:'mapBox',style:{version:8,sources:{},layers:[]},center:[106.69,10.78],zoom:11,pitch:0,bearing:0,maxPitch:0,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:{compact:true}});
+      lmap=new maplibregl.Map({container:'mapBox',style:{version:8,sources:{},layers:[]},center:[106.69,10.78],zoom:11,minZoom:9,maxBounds:[[106.3,10.3],[107.6,11.5]],pitch:0,bearing:0,maxPitch:0,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:{compact:true}});
     }catch(e){lmap=null;noteMap('Trình duyệt không hỗ trợ WebGL nên không vẽ được bản đồ. Hãy dùng chế độ Danh sách hoặc thử trình duyệt khác.');return;}
     try{lmap.touchZoomRotate.disableRotation();lmap.keyboard.disableRotation();}catch(e){}
     lmap.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
@@ -1072,7 +1073,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     }else h+='<p class="muted">Chưa ai đánh giá chỗ này.</p>';
     if(!me){
       h+='<p class="hint">Đăng nhập để chấm sao và bình luận.</p><button type="button" class="btn red" id="revLogin">Đăng nhập để đánh giá</button>';
-    }else if(p.owner&&p.owner===me.id){
+    }else if(me.role==='chu_quan'&&p.owner===me.id){
       h+='<p class="hint">Bạn là chủ quán nên không tự đánh giá quán của mình được.</p>';
     }else{
       var mine=rs.filter(function(r){return r.u===me.id;})[0];
@@ -1384,11 +1385,6 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     if(l)h+='<a class="btn red chatjoin" href="'+esc(l)+'" target="_blank" rel="noopener noreferrer">Vào nhóm '+esc(linkName(l))+' của hội</a>';
     else h+='<p class="chathint">Hội chưa có nhóm Messenger hoặc Zalo.'+(me&&me.role==='quan_tri'?' Dán link nhóm vào ô bên dưới.':' Quản trị viên sẽ thêm link sớm.')+'</p>';
     if(me&&me.role==='quan_tri')h+='<div class="chatlink"><input id="chatLinkIn" type="url" inputmode="url" placeholder="https://m.me/j/... hoặc https://zalo.me/g/..." value="'+esc(l)+'" aria-label="Link nhóm chat"><button type="button" class="btn sm" id="chatLinkSave">Lưu link</button></div>';
-    var msgs=chatLoad();
-    h+='<h3 class="chath">Bảng tin nhanh</h3><div class="chatlist" id="chatList">'+(msgs.length?msgs.map(function(m){return '<div class="cmsg'+(me&&m.u===me.id?' mine':'')+'"><b>'+esc(m.n||'Ẩn danh')+'</b> <small>'+chatTime(m.t)+'</small><p>'+esc(m.x)+'</p></div>';}).join(''):'<p class="chathint">Chưa có tin nào. Hỏi cả hội món ngon gần bạn đi.</p>')+'</div>';
-    if(me)h+='<form class="chatform" id="chatForm"><input id="chatIn" maxlength="300" autocomplete="off" placeholder="Nhắn cho hội: quán nào ngon giờ này?" aria-label="Tin nhắn"><button type="submit" class="btn red sm">Gửi</button></form>';
-    else h+='<button type="button" class="btn" id="chatLogin">Đăng nhập để nhắn tin</button>';
-    h+='<p class="chathint small">'+(sb?'Mọi người cùng thấy bảng tin này. Tải lại trang để xem tin mới.':'Bảng tin chỉ lưu trên máy này.')+'</p>';
     $('chatBody').innerHTML=h;
     var L=$('chatList');if(L)L.scrollTop=L.scrollHeight;
   }
@@ -1533,7 +1529,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     if(!p)return;
     if(!me){closeDet();openAcct('login','Đăng nhập để báo thông tin sai.');return;}
     repPlace=p;
-    openBox('Báo sai: '+p.name,'<form id="repForm"><div class="f"><label for="repType">Sai gì?</label><select id="repType"><option>Giờ mở cửa sai</option><option>Quán đã đóng hẳn</option><option>Sai địa chỉ hoặc vị trí</option><option>Sai số điện thoại</option><option>Khác</option></select></div><div class="f"><label for="repNote">Ghi thêm (không bắt buộc)</label><textarea id="repNote" maxlength="300"></textarea></div><button type="submit" class="btn red">Gửi báo cáo</button></form>');
+    openBox('Báo sai: '+p.name,'<form id="repForm"><div class="f"><label for="repType">Sai gì?</label><select id="repType"><option>Giờ mở cửa sai</option><option>Quán đã đóng hẳn</option><option>Sai địa chỉ hoặc vị trí</option><option>Sai số điện thoại</option><option>Ảnh hoặc đánh giá vi phạm</option><option>Khác</option></select></div><div class="f"><label for="repNote">Ghi thêm (không bắt buộc)</label><textarea id="repNote" maxlength="300"></textarea></div><button type="submit" class="btn red">Gửi báo cáo</button></form>');
   }
   $('revBody').addEventListener('submit',function(e){
     if(e.target.id!=='repForm'||!sb||!me||!repPlace)return;
@@ -1562,8 +1558,9 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     $('acctBody').innerHTML='<form id="newPwForm"><div class="f"><label for="newPw">Mật khẩu mới (ít nhất 8 ký tự)</label><input type="password" id="newPw" autocomplete="new-password"></div><p class="aerr" id="aErr" role="alert"></p><button type="submit" class="btn red">Lưu mật khẩu</button></form>';
   }
   if(sb)sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY')setTimeout(newPwForm,0);});
+  function privHTML(){return '<p><b>Quy định:</b> chỉ đăng thông tin đúng sự thật và ảnh bạn có quyền dùng; không quảng cáo rác, xúc phạm hay vu khống. Quản trị viên được gỡ nội dung vi phạm.</p>'+'<p><b>Thu thập:</b> email, tên hiển thị, mật khẩu (lưu dạng mã hóa) và nội dung bạn gửi (quán, ảnh, đánh giá, báo cáo). Dữ liệu lưu trên Supabase.</p><p><b>Ai thấy:</b> tên, đánh giá và quán đã duyệt là công khai. Email chỉ bạn và quản trị viên xem được.</p><p><b>Vị trí:</b> chỉ dùng khi bạn cho phép, trang không lưu lên máy chủ của mình. Khi tải bản đồ hoặc quán quanh bạn, khu vực hoặc tọa độ được gửi tới OpenFreeMap và OpenStreetMap.</p><p><b>Xóa dữ liệu:</b> liên hệ '+esc(CONTACT||'quản trị viên trang web')+'.</p>';}
   $('privBtn').addEventListener('click',function(){
-    openBox('Quyền riêng tư','<p><b>Thu thập:</b> email, tên hiển thị, mật khẩu (lưu dạng mã hóa) và nội dung bạn gửi (quán, ảnh, đánh giá, tin nhắn, báo cáo). Dữ liệu lưu trên Supabase.</p><p><b>Ai thấy:</b> tên, đánh giá, tin nhắn và quán đã duyệt là công khai. Email chỉ bạn và quản trị viên xem được.</p><p><b>Vị trí:</b> chỉ dùng khi bạn cho phép, trang không lưu lên máy chủ của mình. Khi tải bản đồ hoặc quán quanh bạn, khu vực hoặc tọa độ được gửi tới OpenFreeMap và OpenStreetMap.</p><p><b>Xóa dữ liệu:</b> liên hệ '+esc(CONTACT||'quản trị viên trang web')+'.</p>');
+    openBox('Quy định và quyền riêng tư',privHTML());
   });
 
   /* ---------- xác nhận còn mở, chủ quán tạm nghỉ ---------- */
@@ -2213,8 +2210,8 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     if(!me)return false;
     return me.role==='quan_tri'||p.owner===me.id;
   }
-  function canAdd(){return !!me&&(me.role==='chu_quan'||me.role==='quan_tri');}
-  function canEditPlace(p){return !!me&&(me.role==='quan_tri'||(!!p.mine&&!!p.owner&&p.owner===me.id));}
+  function canAdd(){return !!me&&(!!sb||me.role!=='khach');}
+  function canEditPlace(p){return !!me&&(me.role==='quan_tri'||(me.role==='chu_quan'&&!!p.mine&&p.owner===me.id));}
   function favKey(){return me?me.id:'guest';}
   function placeKey(p){return p.uid||pid(p);}
   function isFav(p){return (favs[favKey()]||[]).indexOf(placeKey(p))>-1;}
@@ -2251,7 +2248,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     }
   }
   function tryAdd(){
-    if(!me){openAcct('login','Đăng nhập bằng tài khoản chủ quán để thêm địa điểm.');return;}
+    if(!me){openAcct('login','Đăng nhập để giới thiệu quán. Quán hiện sau khi được duyệt.');return;}
     if(!canAdd()){openAcct('me','Tài khoản khách chưa thêm được địa điểm. Chuyển sang chủ quán để đăng địa điểm của bạn.');return;}
     prepAdd();openDlg();
   }
@@ -2361,7 +2358,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
       if(reg)h+='<div class="f"><label for="aeName">Tên hiển thị</label><input type="text" id="aeName" maxlength="30" autocomplete="nickname"></div>';
       h+='<div class="f"><label for="aeMail">Email</label><input type="email" id="aeMail" autocomplete="email"></div>';
       h+='<div class="f"><label for="aePass">Mật khẩu</label><input type="password" id="aePass" autocomplete="'+(reg?'new-password':'current-password')+'"></div>';
-      if(reg)h+='<fieldset class="f up"><legend>Bạn là</legend><label class="tgl"><input type="radio" name="arole" value="khach" checked> Khách đi tìm chỗ</label><label class="tgl"><input type="radio" name="arole" value="chu_quan"> Chủ quán, muốn đăng địa điểm</label></fieldset>';
+      if(reg)h+='<fieldset class="f up"><legend>Bạn là</legend><label class="tgl"><input type="radio" name="arole" value="khach" checked> Khách đi tìm chỗ</label><label class="tgl"><input type="radio" name="arole" value="chu_quan"> Chủ quán, muốn đăng địa điểm</label></fieldset><details><summary>Xem quy định và quyền riêng tư</summary>'+privHTML()+'</details><label class="tgl"><input type="checkbox" id="aOk"> Tôi đã đọc và đồng ý</label>';
       h+='<p class="aerr" id="aErr" role="alert"></p><button type="submit" class="btn red" style="width:100%">'+(reg?'Tạo tài khoản':'Đăng nhập')+'</button>'+(sb&&!reg?'<button type="button" class="lnk" data-forgot="1">Quên mật khẩu?</button>':'')+'</form>';
       if(!sb)h+='<p class="hint"><b>Chế độ thử.</b> Tài khoản chỉ lưu trong trình duyệt này.</p>';
     }else{
@@ -2436,6 +2433,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     var email=($('aeMail').value||'').trim().toLowerCase(),pw=$('aePass').value||'';
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Email chưa đúng. Ví dụ: ban@email.com';return;}
     if(pw.length<6){err.textContent='Mật khẩu cần ít nhất 6 ký tự.';return;}
+    if(kind==='register'&&!$('aOk').checked){err.textContent='Hãy tích đồng ý với quy định và quyền riêng tư.';return;}
     if(sb){cloudAuth(kind,email,pw,f);return;}
     var hp=await hashPw(email,pw);
     if(kind==='register'){
