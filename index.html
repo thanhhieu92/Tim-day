@@ -333,6 +333,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
 
 .more{display:flex;justify-content:center;margin:24px 0 8px}.more .btn{padding:13px 28px;font-size:1rem}
 
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.quick .btn{background:var(--surface);color:var(--ink)}.livebox{margin:8px 0}.livebox p{margin:0 0 6px}
 </style></head><body>
 <div class="led" aria-hidden="true"><div class="led-track" id="ledTrack"></div></div>
 <header class="top">
@@ -353,6 +354,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
       <input type="search" id="q" placeholder="Tìm quán, món, sản phẩm" aria-label="Tìm địa điểm, món hoặc sản phẩm" autocomplete="off">
       <button type="submit" class="btn red">Tìm</button>
     </form>
+    <div class="quick"><button type="button" class="btn sm" data-sos="xang">⛽ Hết xăng</button><button type="button" class="btn sm" data-sos="vaxe">🔧 Thủng lốp</button><button type="button" class="btn sm" data-sos="thuoc">💊 Cần thuốc</button></div>
     <p class="hoursnote">Số chỗ mở theo từng giờ. Bấm một cột để xem lúc đó.</p>
     <div class="hoursbox">
       <div class="hours" id="hours" role="group" aria-label="Số chỗ mở theo giờ. Bấm một giờ để xem lúc đó"></div>
@@ -746,6 +748,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     return {m:tOver!=null?tOver:(Number(o.hour)%24)*60+Number(o.minute),dow:DOW[o.weekday]};
   }
   function status(p,now){
+    if(tmpOff&&tmpOff[pid(p)]===todayVN())return {open:false,soon:false,label:'Tạm nghỉ',main:'Hôm nay tạm nghỉ',sub:'Chủ quán đã báo nghỉ hôm nay',short:'Tạm nghỉ'};
     if(p.unk)return {open:false,soon:false,label:'Chưa rõ giờ',main:'Chưa có giờ mở cửa',sub:'Chưa ai cập nhật giờ, hãy gọi hoặc xem Google Maps',short:'Chưa rõ giờ'};
     if(p.h24)return {open:true,soon:false,label:'Đang mở',main:'Mở cả ngày',sub:'Không nghỉ, kể cả đêm',short:'Mở 24/7'};
     if(p.off!==undefined&&p.off===now.dow)return {open:false,soon:false,label:'Nghỉ hôm nay',main:fmt(p.o)+' – '+fmt(p.c),sub:'Mở lại ngày mai lúc '+fmt(p.o),short:'Nghỉ hôm nay'};
@@ -830,7 +833,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
       photoHTML(p)+
       '<div class="ttl"><h3>'+esc(p.name)+'</h3>'+heartBtn(p)+'</div><p class="meta"><span>'+catEmoji(p)+' '+esc(catName(p))+'</span></p>'+stBadge(p)+osmBadge(p)+ratingLine(p)+
       '<p class="addr">'+(x.d!=null?'<span class="km num">'+fmtKm(x.d)+'</span> ':'')+placeLine(p)+'</p>'+
-      '<div class="hrs"><b>'+esc(s.main)+'</b><span>'+esc(s.sub)+'</span></div>'+stripHTML(p)+
+      '<div class="hrs"><b>'+esc(s.main)+'</b><span>'+esc(s.sub)+'</span></div>'+stripHTML(p)+liveHTML(p)+
       hitsHTML(p)+menuHTML(p)+
       '<div class="foot"><a href="'+gmap+'" target="_blank" rel="noopener noreferrer">Chỉ đường</a>'+(cleanTel(p.tel)?'<a href="tel:'+cleanTel(p.tel)+'">Gọi quán</a>':'')+'<button type="button" class="lnk" data-share="'+p.i+'">Chia sẻ</button>'+(sb?'<button type="button" class="lnk" data-report="'+p.i+'">Báo sai</button>':'')+'<button type="button" class="lnk" data-showmap="'+p.i+'">Xem trên sơ đồ</button><button type="button" class="lnk" data-review="'+p.i+'">Đánh giá</button>'+up+((p.mine&&canEditPlace(p))?'<button type="button" class="lnk" data-editmenu="'+p.i+'">'+(food?'Chỉnh menu':'Chỉnh sản phẩm')+'</button>':'')+(canEditPlace(p)?'<button type="button" class="lnk" data-editplace="'+p.i+'">Sửa quán</button>':'')+(me&&me.role==='quan_tri'?'<button type="button" class="lnk" data-delplace="'+p.i+'">Xóa quán</button>':'')+(p.mine?'<span class="mine">'+(me&&p.owner===me.id?'Của bạn':'Cộng đồng')+'</span>':'')+'</div></div></article>';
   }
@@ -1563,6 +1566,53 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     openBox('Quyền riêng tư','<p><b>Thu thập:</b> email, tên hiển thị, mật khẩu (lưu dạng mã hóa) và nội dung bạn gửi (quán, ảnh, đánh giá, tin nhắn, báo cáo). Dữ liệu lưu trên Supabase.</p><p><b>Ai thấy:</b> tên, đánh giá, tin nhắn và quán đã duyệt là công khai. Email chỉ bạn và quản trị viên xem được.</p><p><b>Vị trí:</b> chỉ dùng khi bạn cho phép, trang không lưu lên máy chủ của mình. Khi tải bản đồ hoặc quán quanh bạn, khu vực hoặc tọa độ được gửi tới OpenFreeMap và OpenStreetMap.</p><p><b>Xóa dữ liệu:</b> liên hệ '+esc(CONTACT||'quản trị viên trang web')+'.</p>');
   });
 
+  /* ---------- xác nhận còn mở, chủ quán tạm nghỉ ---------- */
+  var liveChk={},tmpOff={},FRESH=3*3600000;
+  function todayVN(){return new Date(Date.now()+7*3600000).toISOString().slice(0,10);}
+  function liveHTML(p){
+    if(!sb)return '';
+    var k=pid(p),l=(liveChk[k]||[]).filter(function(c){return Date.now()-c.t<FRESH;}).sort(function(a,b){return b.t-a.t;}),h='<div class="livebox">';
+    if(l.length){
+      var n=l.filter(function(c){return c.o===l[0].o;}).length;
+      h+='<p><b>'+(l[0].o?'✅ Có người báo đang mở':'⛔ Có người báo đã đóng')+'</b> <small>'+n+' người, mới nhất '+dur(Math.max(1,Math.round((Date.now()-l[0].t)/60000)))+' trước</small></p>';
+    }
+    h+='<button type="button" class="btn sm" data-chk="'+p.i+'" data-open="1">Vẫn đang mở</button> <button type="button" class="btn sm" data-chk="'+p.i+'" data-open="0">Đã đóng rồi</button>';
+    if(canEditPlace(p))h+=' <button type="button" class="btn sm" data-temp="'+p.i+'">'+(tmpOff[k]===todayVN()?'Mở bán lại':'Hôm nay tạm nghỉ')+'</button>';
+    return h+'</div>';
+  }
+  function sendCheck(p,open){
+    if(!p||!sb)return;
+    if(!me){closeDet();openAcct('login','Đăng nhập để xác nhận quán còn mở hay không.');return;}
+    var k=pid(p),t=Date.now();
+    sb.from('checks').upsert({place:k,uid:me.id,is_open:open,t:t}).then(function(r){
+      if(fail(r).error)return;
+      liveChk[k]=(liveChk[k]||[]).filter(function(c){return c.u!==me.id;}).concat({u:me.id,o:open,t:t});
+      render();toast('Cảm ơn bạn đã xác nhận');
+    });
+  }
+  function toggleTemp(p){
+    if(!p||!sb||!canEditPlace(p))return;
+    var k=pid(p),off=tmpOff[k]===todayVN();
+    var q=off?sb.from('closures').delete().eq('place',k):sb.from('closures').upsert({place:k,day:todayVN()});
+    q.then(function(r){
+      if(fail(r).error)return;
+      if(off)delete tmpOff[k];else tmpOff[k]=todayVN();
+      render();toast(off?'Đã mở bán lại':'Đã báo tạm nghỉ hôm nay');
+    });
+  }
+  async function loadLive(){
+    var a=fail(await sb.from('checks').select('*').gt('t',Date.now()-FRESH));
+    var b=fail(await sb.from('closures').select('*').eq('day',todayVN()));
+    (a.data||[]).forEach(function(x){(liveChk[x.place]=liveChk[x.place]||[]).push({u:x.uid,o:x.is_open,t:Number(x.t)});});
+    (b.data||[]).forEach(function(x){tmpOff[x.place]=x.day;});
+  }
+  document.querySelector('.quick').addEventListener('click',function(e){
+    var b=e.target.closest('[data-sos]');if(!b)return;
+    reset();state.cats=[b.dataset.sos];state.openOnly=true;mode='list';
+    if(loc)state.sort='near';else locate();
+    render();toResults();
+  });
+
   /* ---------- main render ---------- */
   var PAGE=12,shown=12,lastSig='';
   function render(){
@@ -1754,6 +1804,10 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
 
   // card actions (list and map detail)
   function onCardClick(e){
+    var ck=e.target.closest('[data-chk]');
+    if(ck){sendCheck(data[Number(ck.dataset.chk)],ck.dataset.open==='1');return;}
+    var tm=e.target.closest('[data-temp]');
+    if(tm){toggleTemp(data[Number(tm.dataset.temp)]);return;}
     var rp=e.target.closest('[data-report]');
     if(rp){openReport(data[Number(rp.dataset.report)]);return;}
     var sh=e.target.closest('[data-share]');
@@ -2254,6 +2308,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     });
     msgs=(res[3].data||[]).reverse().map(function(m){return {u:m.uid,n:m.name,x:m.body,t:Number(m.t)};});
     if(isAdmin()){var rr=fail(await sb.from('reports').select('*').order('id',{ascending:false}).limit(100));reports=rr.data||[];}
+    await loadLive();
     updAcctBtn();render();openShared();
   }
   async function cloudAuth(kind,email,pw,form){
@@ -2262,7 +2317,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
       var name=($('aeName').value||'').trim(),role=form.querySelector('input[name="arole"]:checked');
       if(!name){err.textContent='Hãy nhập tên hiển thị.';return;}
       r=await sb.auth.signUp({email:email,password:pw,options:{data:{name:name,req:role&&role.value==='chu_quan'?'1':'0'},emailRedirectTo:location.href.split('#')[0]}});
-      if(!r.error&&!r.data.session){err.textContent='Hãy mở email để xác nhận tài khoản rồi đăng nhập.';return;}
+      if(!r.error&&!r.data.session){err.textContent='Hãy mở email để xác nhận (kiểm tra cả mục Thư rác), rồi đăng nhập.';return;}
     }else r=await sb.auth.signInWithPassword({email:email,password:pw});
     if(r.error){err.textContent='Không được: '+r.error.message;return;}
     location.reload();
