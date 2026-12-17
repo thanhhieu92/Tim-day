@@ -334,6 +334,37 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
 .more{display:flex;justify-content:center;margin:24px 0 8px}.more .btn{padding:13px 28px;font-size:1rem}
 
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.quick .btn{background:var(--surface);color:var(--ink)}.livebox{margin:8px 0}.livebox p{margin:0 0 6px}
+
+/* ===== Giao diện "phố đêm" (xóa khối này để về giao diện cũ) ===== */
+:root:root:root{color-scheme:dark;
+--bg:#06151A;--surface:#0E252B;--ink:#EAF8F5;--muted:#9DBCB8;--line:#1F434A;--card-bd:#1F434A;
+--red:#FFB547;--on-red:#241600;--link:#62EBD1;--focus:#FFB547;
+--rail:#0A2026;--rail-ink:#EAF8F5;--rail-mute:#9DBCB8;--rail-line:#1F434A;--mint:#2BE3BE;--sun:#FFB547;
+--ok-bg:#0F3D32;--ok:#6FF0C8;--warn-bg:#46340C;--warn:#FFD27A;--off-bg:#1B3238;--off:#A9C3C0;
+--band-off:#4F6F73;--shadow:0 16px 36px -20px #000;
+--display:"Be Vietnam Pro",system-ui,sans-serif}
+body{background:radial-gradient(900px 500px at 85% 0,rgba(26,188,156,.20),transparent 70%),radial-gradient(700px 420px at 0 260px,rgba(255,181,71,.10),transparent 70%),var(--bg);background-repeat:no-repeat}
+.hero{position:relative;background:none;border-radius:0;padding:clamp(20px,5vw,56px) 0}
+.hero h1{font-weight:800;font-size:clamp(2.1rem,5.4vw,3.9rem);line-height:1.2;letter-spacing:-.02em;max-width:13em;margin:0;color:#fff;text-shadow:0 0 34px rgba(43,227,190,.35)}
+.search{box-shadow:0 0 0 1px var(--mint),0 0 34px -6px rgba(43,227,190,.55)}
+.hours{filter:drop-shadow(0 0 8px rgba(43,227,190,.4))}
+.sign{display:none}
+.chip{background:linear-gradient(160deg,#122F36,#0B1F25);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);transition:box-shadow .2s}
+.chip:hover{box-shadow:inset 0 0 0 1px var(--mint),0 0 22px -6px rgba(43,227,190,.7)}
+.chip[aria-pressed="true"]{background:linear-gradient(160deg,#1ABC9C,#0F7F75);color:#fff;box-shadow:0 0 24px -4px rgba(43,227,190,.8)}
+.card{border:1px solid var(--line)}.card.full{border:0}
+.card:not(.full):hover{border-color:var(--mint)}
+@media(min-width:700px){
+ .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;overflow:visible}
+ .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:104px;border-radius:16px;padding:14px 10px;text-align:center;line-height:1.3}
+ .chip .ci{font-size:1.9rem}
+}
+@media(min-width:960px){
+ .hero h1,.hero .search,.hero .nowline{max-width:640px}
+ .sign{display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute;right:24px;top:48px;width:250px;height:190px;border:4px solid var(--sun);border-radius:36px;box-shadow:0 0 36px rgba(255,181,71,.55),inset 0 0 28px rgba(255,181,71,.3);transform:rotate(3deg)}
+ .sign b{font:800 3.6rem/1.1 var(--display);color:#FFF3DC;text-shadow:0 0 18px var(--sun)}
+ .sign span{font-weight:700;color:var(--sun);font-size:1.15rem}
+}
 </style></head><body>
 <div class="led" aria-hidden="true"><div class="led-track" id="ledTrack"></div></div>
 <header class="top">
@@ -348,6 +379,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
 <main class="page">
   <section class="hero" aria-label="Tìm chỗ đang mở">
     <p class="nowline"><i class="dot"></i><span id="nowText" class="num">Đang tải</span></p>
+    <div class="sign" aria-hidden="true"><b id="signTime">--:--</b><span>Đang mở cửa</span></div>
     <h1 id="h1">Chỗ nào còn mở?</h1>
     <form class="search" id="searchForm" role="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -2579,4 +2611,5 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
   setInterval(render,60000);
 })();
 </script>
+<script>(function(){var c=document.getElementById('clock'),t=document.getElementById('signTime');function u(){var m=c.textContent.match(/\d{1,2}:\d{2}/);if(m)t.textContent=m[0];}new MutationObserver(u).observe(c,{childList:true,subtree:true,characterData:true});u();})();</script>
 </body></html>
