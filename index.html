@@ -63,6 +63,7 @@ body{padding-bottom:40px}
 .acctbtn small{color:var(--muted);font-weight:600}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:999px;padding:10px 20px;font-weight:700;background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer}
 .btn:hover{filter:brightness(.97)}
+.ownbadge{margin:0;font-size:.76rem;font-weight:600;color:var(--ok);background:var(--ok-bg);border-radius:999px;padding:2px 10px;align-self:flex-start}
 .btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.3)}
 .btn.red,.btn.acc{background:var(--red);color:var(--on-red);box-shadow:none}
 .btn.ghost{background:transparent}
@@ -836,11 +837,11 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     return '<article class="card c-'+p.cat+(s.open?'':' is-closed')+(full?' full':'')+'" data-card="'+p.i+'" tabindex="'+(full?'-1':'0')+'">'+
       '<div class="band"><span>'+esc(catLabel[p.cat]||'')+'</span><span class="pill '+cls+'"><i></i>'+esc(s.label)+'</span></div><div class="cbody">'+
       photoHTML(p)+
-      '<div class="ttl"><h3>'+esc(p.name)+'</h3>'+heartBtn(p)+'</div><p class="meta"><span>'+catEmoji(p)+' '+esc(catName(p))+'</span></p>'+stBadge(p)+ratingLine(p)+
+      '<div class="ttl"><h3>'+esc(p.name)+'</h3>'+heartBtn(p)+'</div><p class="meta"><span>'+catEmoji(p)+' '+esc(catName(p))+'</span></p>'+stBadge(p)+ownBadge(p)+ratingLine(p)+
       '<p class="addr">'+(x.d!=null?'<span class="km num">'+fmtKm(x.d)+'</span> ':'')+placeLine(p)+'</p>'+
       '<div class="hrs"><b>'+esc(s.main)+'</b><span>'+esc(s.sub)+'</span></div>'+stripHTML(p)+liveHTML(p)+
       hitsHTML(p)+menuHTML(p)+
-      '<div class="foot"><a href="'+gmap+'" target="_blank" rel="noopener noreferrer">Chỉ đường</a>'+(cleanTel(p.tel)?'<a href="tel:'+cleanTel(p.tel)+'">Gọi quán</a>':'')+'<button type="button" class="lnk" data-share="'+p.i+'">Chia sẻ</button>'+(sb?'<button type="button" class="lnk" data-report="'+p.i+'">Báo sai</button>':'')+'<button type="button" class="lnk" data-showmap="'+p.i+'">Xem trên sơ đồ</button><button type="button" class="lnk" data-review="'+p.i+'">Đánh giá</button>'+up+((p.mine&&canEditPlace(p))?'<button type="button" class="lnk" data-editmenu="'+p.i+'">'+(food?'Chỉnh menu':'Chỉnh sản phẩm')+'</button>':'')+(canEditPlace(p)?'<button type="button" class="lnk" data-editplace="'+p.i+'">Sửa quán</button>':'')+(me&&me.role==='quan_tri'?'<button type="button" class="lnk" data-delplace="'+p.i+'">Xóa quán</button>':'')+(p.mine?'<span class="mine">'+(me&&p.owner===me.id?'Của bạn':'Cộng đồng')+'</span>':'')+'</div></div></article>';
+      '<div class="foot"><a href="'+gmap+'" target="_blank" rel="noopener noreferrer">Chỉ đường</a>'+(cleanTel(p.tel)?'<a href="tel:'+cleanTel(p.tel)+'">Gọi quán</a>':'')+'<button type="button" class="lnk" data-share="'+p.i+'">Chia sẻ</button>'+(sb?'<button type="button" class="lnk" data-report="'+p.i+'">Báo sai</button>':'')+'<button type="button" class="lnk" data-showmap="'+p.i+'">Xem trên sơ đồ</button><button type="button" class="lnk" data-review="'+p.i+'">Đánh giá</button>'+up+claimBtn(p)+((p.mine&&canEditPlace(p))?'<button type="button" class="lnk" data-editmenu="'+p.i+'">'+(food?'Chỉnh menu':'Chỉnh sản phẩm')+'</button>':'')+(canEditPlace(p)?'<button type="button" class="lnk" data-editplace="'+p.i+'">Sửa quán</button>':'')+(me&&me.role==='quan_tri'?'<button type="button" class="lnk" data-delplace="'+p.i+'">Xóa quán</button>':'')+(p.mine?'<span class="mine">'+(me&&p.owner===me.id?'Của bạn':'Cộng đồng')+'</span>':'')+'</div></div></article>';
   }
 
   /* ---------- map (MapLibre GL + OpenFreeMap, khong can API key) ---------- */
@@ -1077,7 +1078,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     }else h+='<p class="muted">Chưa ai đánh giá chỗ này.</p>';
     if(!me){
       h+='<p class="hint">Đăng nhập để chấm sao và bình luận.</p><button type="button" class="btn red" id="revLogin">Đăng nhập để đánh giá</button>';
-    }else if(me.role==='chu_quan'&&p.owner===me.id){
+    }else if(isOwner(p)){
       h+='<p class="hint">Bạn là chủ quán nên không tự đánh giá quán của mình được.</p>';
     }else{
       var mine=rs.filter(function(r){return r.u===me.id;})[0];
@@ -1558,10 +1559,55 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     $('acctBody').innerHTML='<form id="newPwForm"><div class="f"><label for="newPw">Mật khẩu mới (ít nhất 8 ký tự)</label><input type="password" id="newPw" autocomplete="new-password"></div><p class="aerr" id="aErr" role="alert"></p><button type="submit" class="btn red">Lưu mật khẩu</button></form>';
   }
   if(sb)sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY')setTimeout(newPwForm,0);});
-  function privHTML(){return '<p><b>Quy định:</b> chỉ đăng thông tin đúng sự thật và ảnh bạn có quyền dùng; không quảng cáo rác, xúc phạm hay vu khống. Quản trị viên được gỡ nội dung vi phạm.</p>'+'<p><b>Thu thập:</b> email, tên hiển thị, mật khẩu (lưu dạng mã hóa) và nội dung bạn gửi (quán, ảnh, đánh giá, báo cáo). Dữ liệu lưu trên Supabase.</p><p><b>Ai thấy:</b> tên, đánh giá và quán đã duyệt là công khai. Email chỉ bạn và quản trị viên xem được.</p><p><b>Vị trí:</b> chỉ dùng khi bạn cho phép, trang không lưu lên máy chủ của mình. Khi tải bản đồ hoặc quán quanh bạn, khu vực hoặc tọa độ được gửi tới OpenFreeMap và OpenStreetMap.</p><p><b>Xóa dữ liệu:</b> liên hệ '+esc(CONTACT||'quản trị viên trang web')+'.</p>';}
+  function privHTML(){return '<p><b>Quy định:</b> chỉ đăng thông tin đúng sự thật và ảnh bạn có quyền dùng; không quảng cáo rác, xúc phạm hay vu khống. Quản trị viên được gỡ nội dung vi phạm.</p>'+'<p><b>Thu thập:</b> email, tên hiển thị, mật khẩu (lưu dạng mã hóa) và nội dung bạn gửi (quán, ảnh, đánh giá, báo cáo, yêu cầu nhận quán kèm thông tin xác minh). Dữ liệu lưu trên Supabase.</p><p><b>Ai thấy:</b> tên, đánh giá và quán đã duyệt là công khai. Email và thông tin xác minh nhận quán chỉ bạn và quản trị viên xem được.</p><p><b>Vị trí:</b> chỉ dùng khi bạn cho phép, trang không lưu lên máy chủ của mình. Khi tải bản đồ hoặc quán quanh bạn, khu vực hoặc tọa độ được gửi tới OpenFreeMap và OpenStreetMap.</p><p><b>Xóa dữ liệu:</b> liên hệ '+esc(CONTACT||'quản trị viên trang web')+'.</p>';}
   $('privBtn').addEventListener('click',function(){
     openBox('Quy định và quyền riêng tư',privHTML());
   });
+
+  /* ---------- chủ quán nhận quán có sẵn: gửi yêu cầu, quản trị viên duyệt ---------- */
+  var OWN_KEY='conmo.owners1',CLM_KEY='conmo.claims1',owners={},claims=[];
+  try{owners=JSON.parse(localStorage.getItem(OWN_KEY)||'{}');if(!owners||typeof owners!=='object')owners={};}catch(e){owners={};}
+  try{claims=JSON.parse(localStorage.getItem(CLM_KEY)||'[]');if(!Array.isArray(claims))claims=[];}catch(e){claims=[];}
+  function saveOwners(){if(sb){pushKv('owners',owners);return;}try{localStorage.setItem(OWN_KEY,JSON.stringify(owners));}catch(e){}}
+  function saveClaims(){try{localStorage.setItem(CLM_KEY,JSON.stringify(claims.slice(-200)));}catch(e){}}
+  function ownerId(p){return p.mine?p.owner:((owners[pid(p)]||{}).id||null);}
+  function isOwner(p){return !!me&&me.role==='chu_quan'&&ownerId(p)===me.id;}
+  function ownBadge(p){return (!p.mine&&owners[pid(p)])?'<p class="ownbadge">Đã có chủ quán xác nhận</p>':'';}
+  function claimBtn(p){
+    if(p.mine||owners[pid(p)])return '';
+    if(me&&claims.some(function(c){return c.place===pid(p)&&c.uid===me.id;}))return '<span class="mine">Đã gửi yêu cầu nhận quán</span>';
+    return '<button type="button" class="lnk" data-claim="'+p.i+'">Tôi là chủ quán này</button>';
+  }
+  function claimPlace(p){
+    if(!p||p.mine||owners[pid(p)])return;
+    if(!me){closeDet();openAcct('login','Đăng nhập bằng tài khoản chủ quán để nhận quán này.');return;}
+    if(me.role!=='chu_quan'){closeDet();openAcct('me','Chỉ tài khoản chủ quán mới nhận được quán. Hãy xin làm chủ quán rồi quay lại.');return;}
+    var k=pid(p);
+    if(claims.some(function(c){return c.place===k&&c.uid===me.id;})){toast('Bạn đã gửi yêu cầu cho quán này, chờ quản trị viên duyệt');return;}
+    var note=prompt('Để quản trị viên xác minh bạn là chủ quán "'+p.name+'", hãy ghi cách liên hệ hoặc bằng chứng (số điện thoại quán, Zalo, link fanpage...):');
+    if(note===null)return;
+    note=note.trim().slice(0,300);
+    if(note.length<5){toast('Hãy ghi cách để quản trị viên xác minh bạn');return;}
+    var c={uid:me.id,name:me.name,place:k,pname:p.name+', '+p.dist,note:note,t:Date.now()};
+    if(sb){sb.from('claims').insert(c).select().then(function(r){if(fail(r).error)return;claims.push((r.data&&r.data[0])||c);render();toast('Đã gửi yêu cầu, chờ quản trị viên duyệt');});}
+    else{c.id='c'+Date.now();claims.push(c);saveClaims();render();toast('Đã gửi yêu cầu, chờ quản trị viên duyệt');}
+  }
+  function claimReqs(){
+    if(!isAdmin())return '';
+    var h='<h3 class="ah">Yêu cầu nhận quán</h3><div class="alist">';
+    if(!claims.length)return h+'<p class="muted">Không có yêu cầu nào.</p></div>';
+    claims.forEach(function(c){h+='<div class="arow"><div><b>'+esc(c.pname)+'</b><small>'+esc(c.name)+': '+esc(c.note)+'</small></div><div class="abtns"><button type="button" class="btn red sm" data-clok="'+esc(c.id)+'">Duyệt</button><button type="button" class="btn sm" data-clno="'+esc(c.id)+'">Từ chối</button></div></div>';});
+    return h+'</div>';
+  }
+  function claimDecide(id,yes){
+    if(!isAdmin())return;
+    var c=claims.filter(function(x){return String(x.id)===String(id);})[0];if(!c)return;
+    var gone=yes?claims.filter(function(x){return x.place===c.place;}):[c];
+    if(yes){owners[c.place]={id:c.uid,name:c.name};saveOwners();}
+    claims=claims.filter(function(x){return gone.indexOf(x)<0;});
+    if(sb)gone.forEach(function(x){sb.from('claims').delete().eq('id',x.id).then(fail);});else saveClaims();
+    renderAcct();render();toast(yes?'Đã giao quán '+c.pname+' cho '+c.name:'Đã từ chối yêu cầu');
+  }
 
   /* ---------- xác nhận còn mở, chủ quán tạm nghỉ ---------- */
   var liveChk={},tmpOff={},FRESH=3*3600000;
@@ -1574,7 +1620,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
       h+='<p><b>'+(l[0].o?'✅ Có người báo đang mở':'⛔ Có người báo đã đóng')+'</b> <small>'+n+' người, mới nhất '+dur(Math.max(1,Math.round((Date.now()-l[0].t)/60000)))+' trước</small></p>';
     }
     h+='<button type="button" class="btn sm" data-chk="'+p.i+'" data-open="1">Vẫn đang mở</button> <button type="button" class="btn sm" data-chk="'+p.i+'" data-open="0">Đã đóng rồi</button>';
-    if(canEditPlace(p))h+=' <button type="button" class="btn sm" data-temp="'+p.i+'">'+(tmpOff[k]===todayVN()?'Mở bán lại':'Hôm nay tạm nghỉ')+'</button>';
+    if(canEditPlace(p)||isOwner(p))h+=' <button type="button" class="btn sm" data-temp="'+p.i+'">'+(tmpOff[k]===todayVN()?'Mở bán lại':'Hôm nay tạm nghỉ')+'</button>';
     return h+'</div>';
   }
   function sendCheck(p,open){
@@ -1588,7 +1634,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     });
   }
   function toggleTemp(p){
-    if(!p||!sb||!canEditPlace(p))return;
+    if(!p||!sb||!(canEditPlace(p)||isOwner(p)))return;
     var k=pid(p),off=tmpOff[k]===todayVN();
     var q=off?sb.from('closures').delete().eq('place',k):sb.from('closures').upsert({place:k,day:todayVN()});
     q.then(function(r){
@@ -1806,6 +1852,8 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     if(tm){toggleTemp(data[Number(tm.dataset.temp)]);return;}
     var rp=e.target.closest('[data-report]');
     if(rp){openReport(data[Number(rp.dataset.report)]);return;}
+    var cl=e.target.closest('[data-claim]');
+    if(cl){claimPlace(data[Number(cl.dataset.claim)]);return;}
     var sh=e.target.closest('[data-share]');
     if(sh){sharePlace(data[Number(sh.dataset.share)]);return;}
     var epb=e.target.closest('[data-editplace]');
@@ -2342,13 +2390,14 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
       var r=x.data;r[8]=Object.assign({},r[8],{id:x.id,owner:x.owner,status:x.status});
       mineRows.push(r);addP(r,true);snapP[x.id]=JSON.stringify(r);
     });
-    ovr=kv.ovr||{};data.forEach(applyOvr);
+    ovr=kv.ovr||{};owners=kv.owners||{};data.forEach(applyOvr);
     reviews={};(res[2].data||[]).forEach(function(x){
       var r={u:x.uid,n:x.name,s:x.stars,x:x.body,t:Number(x.t),e:x.edited};
       (reviews[x.place]=reviews[x.place]||[]).push(r);snapR[x.place+'|'+x.uid]=JSON.stringify(r);
     });
     msgs=(res[3].data||[]).reverse().map(function(m){return {u:m.uid,n:m.name,x:m.body,t:Number(m.t)};});
     if(isAdmin()){var rr=fail(await sb.from('reports').select('*').order('id',{ascending:false}).limit(100));reports=rr.data||[];}
+    if(me){var cr=await sb.from('claims').select('*').order('id',{ascending:false}).limit(200);claims=cr.data||[];}
     await loadLive();
     updAcctBtn();render();openShared();
   }
@@ -2420,9 +2469,11 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
         });
         h+='</div>';
       }
+      var got=data.filter(function(p){return !p.mine&&isOwner(p);});
+      if(got.length)h+='<h3 class="ah">Quán đã nhận</h3><div class="alist">'+got.map(function(p){return aRow(p,'<span class="role">Đã xác nhận</span>');}).join('')+'</div>';
       if(me.role==='quan_tri'){
         var pend=data.filter(function(p){return p.mine&&p.status==='pending';});
-        h+=ownerReqs();
+        h+=ownerReqs()+claimReqs();
         h+='<h3 class="ah">Chờ duyệt</h3><div class="alist">';
         if(!pend.length)h+='<p class="muted">Không có địa điểm nào đang chờ.</p>';
         pend.forEach(function(p){h+=aRow(p,pendBtns(p));});
@@ -2462,6 +2513,8 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     if(t.dataset.restore!==undefined){restorePlace(Number(t.dataset.restore));return;}
     if(t.dataset.ownok){ownerDecide(t.dataset.ownok,true);return;}
     if(t.dataset.ownno){ownerDecide(t.dataset.ownno,false);return;}
+    if(t.dataset.clok){claimDecide(t.dataset.clok,true);return;}
+    if(t.dataset.clno){claimDecide(t.dataset.clno,false);return;}
     if(t.dataset.aedit!==undefined){closeAcct();openEditor(Number(t.dataset.aedit));return;}
   });
   $('acctBody').addEventListener('change',function(e){
