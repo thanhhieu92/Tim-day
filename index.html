@@ -1845,6 +1845,16 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     var d=e.target;if(d&&d.tagName==='DETAILS'&&d.dataset.i){if(d.open)openMenus[d.dataset.i]=1;else delete openMenus[d.dataset.i];}
   },true);
 
+  // đóng bộ lọc khi bấm ra ngoài hoặc nhấn Esc
+  document.addEventListener('click',function(e){
+    var f=$('filt');
+    if(f&&f.open&&!f.contains(e.target))f.open=false;
+  });
+  document.addEventListener('keydown',function(e){
+    var f=$('filt');
+    if(e.key==='Escape'&&f&&f.open){f.open=false;var sm=f.querySelector('summary');if(sm)sm.focus();}
+  });
+
   // map toolbar
   $('zFit').addEventListener('click',function(){view.auto=true;renderMap();});
   $('zSrc').addEventListener('change',function(){ensureMap();useStyle(Number(this.value),true);});
