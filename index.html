@@ -400,7 +400,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
       <div class="maptools">
         <button type="button" id="zGps">Vị trí hiện tại (GPS)</button>
         <button type="button" id="zFit">Vừa khung</button>
-        <select id="zSrc" aria-label="Nguồn bản đồ"><option value="0">Nguồn: OpenFreeMap</option><option value="1">Nguồn: OpenFreeMap sáng</option><option value="2">Nguồn: OpenFreeMap Bright</option><option value="3">Nguồn: OpenStreetMap ảnh</option></select>
+        <select id="zSrc" aria-label="Nguồn bản đồ" style="display:none"><option value="0">Nguồn: OpenFreeMap</option><option value="1">Nguồn: OpenFreeMap sáng</option><option value="2">Nguồn: OpenFreeMap Bright</option><option value="3">Nguồn: OpenStreetMap ảnh</option></select>
         <button type="button" id="zPick" aria-pressed="false">Đặt vị trí của tôi trên bản đồ</button>
       </div>
       <div class="mapbox" id="mapBox"></div>
@@ -1522,7 +1522,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
   $('pickBtn').addEventListener('click',pickForMe);
 
   /* ---------- báo sai, quên mật khẩu, quyền riêng tư ---------- */
-  var CONTACT='';  /* email liên hệ công khai, không nên dùng email đăng nhập quản trị */
+  var CONTACT='admintimday.vn@gmail.com';  /* email liên hệ công khai, không nên dùng email đăng nhập quản trị */
   var reports=[],repPlace=null;
   function openBox(title,html){revIdx=-1;$('revTitle').textContent=title;$('revBody').innerHTML=html;$('rev').hidden=false;}
   function openReport(p){
