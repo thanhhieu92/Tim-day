@@ -433,6 +433,10 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     <div class="f"><label for="aWard">Phường, xã mới (nếu biết)</label><select id="aWard"></select></div>
     <div class="f"><label for="aTel">Số điện thoại (nếu có)</label><input type="text" inputmode="tel" id="aTel" maxlength="20"></div>
     <div class="f"><label for="aAddr">Địa chỉ</label><input type="text" id="aAddr" required maxlength="120"></div>
+    <div class="f"><span>Vị trí trên bản đồ</span>
+      <button type="button" class="btn sm" id="pickMe">📍 Tôi đang đứng tại quán</button>
+      <div id="pickBox" style="height:240px;margin:8px 0;border-radius:12px;overflow:hidden"></div>
+      <p class="hint" id="pickHint" role="status"></p></div>
     <div class="two">
       <div class="f"><label for="aOpen">Giờ mở</label><input type="time" id="aOpen" value="07:00"></div>
       <div class="f"><label for="aClose">Giờ đóng</label><input type="time" id="aClose" value="22:00"></div>
@@ -704,6 +708,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
 
   function toMin(s){var p=s.split(':');return Number(p[0])*60+Number(p[1]);}
   function hash(s){var x=0;for(var i=0;i<s.length;i++){x=(x*31+s.charCodeAt(i))>>>0;}return x;}
+  function okPos(a){return Array.isArray(a)&&a[0]>=10.3&&a[0]<=11.5&&a[1]>=106.3&&a[1]<=107.6;}
   function mk(r,mine){
     var ex=(r[7]&&typeof r[7]==='object')?r[7]:{};
     var p={tel:typeof ex.phone==='string'?ex.phone:'',name:r[0],cat:r[1],prov:r[2],dist:r[3],addr:r[4],hrs:r[5],off:r[6],mine:!!mine,owner:(r[8]&&r[8].owner)||null,ownerName:(r[8]&&r[8].ownerName)||'',status:(r[8]&&r[8].status)||'approved',uid:(r[8]&&r[8].id)||null,
@@ -714,6 +719,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     var c=CENTER[p.prov+'|'+p.dist]||[10.78,106.69];
     p.lat=c[0]+(((hash(p.name+p.dist)%1000)/1000)-.5)*0.014;
     p.lng=c[1]+(((hash(p.addr+p.name)%1000)/1000)-.5)*0.014;
+    if(okPos(ex.pos)){p.pos=ex.pos;p.lat=ex.pos[0];p.lng=ex.pos[1];}
     return p;
   }
   var data=[];
@@ -826,7 +832,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
   function cardHTML(x,full){
     var p=x.p,s=x.s,cls=s.open?(s.soon?'soon':'open'):'closed';
     var q=p.osm?encodeURIComponent(p.name+' '+p.lat+','+p.lng):encodeURIComponent(p.name+', '+p.addr+', '+p.dist+', '+p.prov);
-    var gmap='https://www.google.com/maps/dir/?api=1&destination='+q;
+    var gmap='https://www.google.com/maps/dir/?api=1&destination='+(p.pos?p.pos[0]+','+p.pos[1]:q);
     var food=!!FOOD[p.cat];
     var up=(food&&assetsApi&&dbApi)?'<label class="addphoto">+ Thêm ảnh<input type="file" accept="image/jpeg,image/png,image/webp" data-photo="'+p.i+'"></label>':'';
     return '<article class="card c-'+p.cat+(s.open?'':' is-closed')+(full?' full':'')+'" data-card="'+p.i+'" tabindex="'+(full?'-1':'0')+'">'+
@@ -1264,6 +1270,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     if(typeof o.hrs==='string'&&o.hrs)setHours(p,o.hrs);
     if(typeof o.ward==='string')p.ward=o.ward;
     if(typeof o.phone==='string')p.tel=o.phone;
+    if(okPos(o.pos)){p.pos=o.pos;p.lat=o.pos[0];p.lng=o.pos[1];}
     if(typeof o.oward==='string')p.oward=o.oward;
     if(Array.isArray(o.menu))p.menu=o.menu;
     if(Array.isArray(o.photos))p.photos=o.photos;
@@ -1315,6 +1322,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
       if(photos.length)ex.photos=photos;else delete ex.photos;
       if($('aWard').value)ex.ward=$('aWard').value;else delete ex.ward;
       ex.phone=cleanTel($('aTel').value);
+      if(pickPos)ex.pos=pickPos;
       var ow=($('aOW').value||'').trim().slice(0,40);if(ow)ex.oward=ow;else delete ex.oward;
       row[0]=name;row[1]=cv;row[2]=$('aProv').value;row[3]=$('aDist').value;row[4]=addr;row[5]=hrs;row[7]=ex;
       if(!isAdmin()&&row[8]&&row[8].status==='rejected')row[8].status='pending';
@@ -1324,7 +1332,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
       var k=ovrKey(p);
       if(!isAdmin()||!k){toast('Chỉ quản trị viên được sửa quán này');return;}
       var cv2=resolveCat({});if(!cv2)return;
-      ovr[k]=Object.assign({},ovr[k]||{},{name:name,cat:cv2,prov:$('aProv').value,dist:$('aDist').value,ward:$('aWard').value,oward:($('aOW').value||'').trim().slice(0,40),addr:addr,phone:cleanTel($('aTel').value),hrs:hrs,menu:items,photos:photos});
+      ovr[k]=Object.assign({},ovr[k]||{},{name:name,cat:cv2,prov:$('aProv').value,dist:$('aDist').value,ward:$('aWard').value,oward:($('aOW').value||'').trim().slice(0,40),addr:addr,pos:pickPos||undefined,phone:cleanTel($('aTel').value),hrs:hrs,menu:items,photos:photos});
       applyOvr(p);ok=saveOvr();
     }
     editIdx=-1;closeDlg();render();renderAcct();
@@ -1846,7 +1854,40 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
 
   // add dialog
   var lastFocus=null;
-  function openDlg(){lastFocus=document.activeElement;$('overlay').hidden=false;$('aName').focus();}
+  function openDlg(){lastFocus=document.activeElement;$('overlay').hidden=false;$('aName').focus();initPick();}
+  var pickMap=null,pickMk=null,pickPos=null;
+  function pickHint(t){$('pickHint').textContent=t;}
+  function setPick(lat,lng,fly){
+    var p=[Math.round(lat*1e6)/1e6,Math.round(lng*1e6)/1e6];
+    if(!okPos(p)){pickHint('Vị trí này nằm ngoài khu vực TP.HCM.');return;}
+    pickPos=p;pickHint('Đã ghim. Kéo ghim đỏ nếu chưa đúng cửa quán.');
+    if(!pickMap)return;
+    if(!pickMk){pickMk=new maplibregl.Marker({draggable:true,color:'#e01e5a'});pickMk.on('dragend',function(){var l=pickMk.getLngLat();setPick(l.lat,l.lng);});}
+    pickMk.setLngLat([p[1],p[0]]).addTo(pickMap);
+    if(fly)pickMap.jumpTo({center:[p[1],p[0]],zoom:17});
+  }
+  function initPick(){
+    var old=editIdx>-1&&data[editIdx]?data[editIdx].pos:null;
+    pickPos=null;if(pickMk)pickMk.remove();
+    pickHint('Bấm vào bản đồ đúng chỗ quán, hoặc dùng vị trí hiện tại.');
+    if(window.maplibregl&&!pickMap){
+      try{
+        pickMap=new maplibregl.Map({container:'pickBox',style:STYLES[0],center:[106.69,10.78],zoom:11,minZoom:9,maxBounds:[[106.3,10.3],[107.6,11.5]],dragRotate:false});
+        pickMap.addControl(new maplibregl.NavigationControl({showCompass:false}));
+        pickMap.on('click',function(e){setPick(e.lngLat.lat,e.lngLat.lng);});
+      }catch(e){pickHint('Không mở được bản đồ, hãy dùng nút vị trí.');}
+    }
+    if(pickMap)setTimeout(function(){pickMap.resize();if(old)setPick(old[0],old[1],true);},60);
+    else if(old)setPick(old[0],old[1]);
+  }
+  $('pickMe').addEventListener('click',function(){
+    if(!navigator.geolocation){pickHint('Trình duyệt không hỗ trợ định vị.');return;}
+    pickHint('Đang lấy vị trí...');
+    navigator.geolocation.getCurrentPosition(function(g){
+      setPick(g.coords.latitude,g.coords.longitude,true);
+      if(pickPos&&g.coords.accuracy>50)pickHint('Sai số khoảng '+Math.round(g.coords.accuracy)+' m, hãy kéo ghim cho đúng.');
+    },function(){pickHint('Không lấy được vị trí. Hãy cho phép định vị hoặc bấm vào bản đồ.');},{enableHighAccuracy:true,timeout:10000});
+  });
   function closeDlg(){$('overlay').hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus();}
   $('addBtn').addEventListener('click',tryAdd);
   $('aCancel').addEventListener('click',closeDlg);
@@ -2118,6 +2159,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
   $('addForm').addEventListener('submit',function(e){
     e.preventDefault();
     if(editIdx>-1){saveEdit();return;}
+    if(!pickPos){pickHint('Hãy ghim vị trí quán trước khi gửi.');$('pickBox').scrollIntoView({block:'center'});return;}
     if(!canAdd()){closeDlg();tryAdd();return;}
     var name=$('aName').value.trim(),addr=$('aAddr').value.trim();
     if(!name||!addr)return;
@@ -2128,6 +2170,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     if(newPhotos.length)ex.photos=newPhotos.slice();
     if($('aWard').value)ex.ward=$('aWard').value;
     if(cleanTel($('aTel').value))ex.phone=cleanTel($('aTel').value);
+    ex.pos=pickPos;
     var ow=($('aOW').value||'').trim().slice(0,40);if(ow)ex.oward=ow;
     var row=[name,catv,$('aProv').value,$('aDist').value,addr,hrs,null,ex,{id:newId(),owner:me.id,ownerName:me.name,status:me.role==='quan_tri'?'approved':'pending'}];
     addP(row,true);
