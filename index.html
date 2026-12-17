@@ -63,6 +63,7 @@ body{padding-bottom:40px}
 .acctbtn small{color:var(--muted);font-weight:600}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:999px;padding:10px 20px;font-weight:700;background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer}
 .btn:hover{filter:brightness(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.3)}
 .btn.red,.btn.acc{background:var(--red);color:var(--on-red);box-shadow:none}
 .btn.ghost{background:transparent}
 .btn.sm{padding:7px 15px;font-size:.9rem}
@@ -154,7 +155,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
 .card:not(.full) .ph.empty-ph span{display:none}
 .thumbs{display:flex;gap:6px;margin-top:6px}
 .thumbs img{width:calc(33.3% - 4px);aspect-ratio:1;object-fit:cover;border-radius:12px}
-.card:not(.full) .thumbs,.card:not(.full) .strip,.card:not(.full) .stripl,.card:not(.full) .menu,.card:not(.full) .hits,.card:not(.full) .foot,.card:not(.full) .osmtag,.card:not(.full) .addphoto,.card:not(.full) .rate:has(.lnk:only-child){display:none}
+.card:not(.full) .thumbs,.card:not(.full) .strip,.card:not(.full) .stripl,.card:not(.full) .menu,.card:not(.full) .hits,.card:not(.full) .foot,.card:not(.full) .addphoto,.card:not(.full) .rate:has(.lnk:only-child){display:none}
 .card.full{box-shadow:none;border-radius:0}
 .card.full .ph{border-radius:20px;margin:0 0 6px;aspect-ratio:16/9}
 .card:not(.full) .cbody .ph{margin:-12px -16px 6px;border-radius:0}
@@ -197,8 +198,6 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
 .revform .hint{margin:4px 0 10px}
 .rate .lnk{color:var(--muted);font-weight:600;text-decoration:none}.rate .lnk:hover{color:var(--link);text-decoration:underline}
 .legend .ic{width:22px;height:22px;border-radius:50%;background:var(--band);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
-.osmtag{margin:0;font-size:.76rem;font-weight:600;color:var(--ok);background:var(--ok-bg);border-radius:999px;padding:2px 10px;align-self:flex-start}
-.osmtag a{color:inherit;margin-left:4px}
 
 /* photos and menu */
 .ph{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--off-bg)}
@@ -384,8 +383,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
           <label class="tgl"><input type="checkbox" id="f247"> Chỉ mở 24/7</label>
           <label class="tgl"><input type="checkbox" id="fLate"> Mở khuya, sau 23:00</label>
           <label class="tgl"><input type="checkbox" id="fFav"> Yêu thích của tôi</label>
-          <label class="tgl"><input type="checkbox" id="fReal"> Chỉ quán thật</label>
-          <button type="button" class="btn sm" id="osmBtn">Nạp quán thật quanh đây</button>
+          <button type="button" class="btn sm" id="osmBtn">Nạp thêm quán quanh đây</button>
         </div>
       </details>
       <div class="seg" role="group" aria-label="Kiểu hiển thị">
@@ -409,7 +407,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
       <div id="mapSel"></div>
     </div>
   </section>
-  <footer class="note">Quán có nhãn "Quán thật" lấy từ OpenStreetMap contributors (giấy phép ODbL). Giờ theo múi giờ Việt Nam. <button type="button" class="lnk" id="privBtn">Quy định và quyền riêng tư</button></footer>
+  <footer class="note">Một số quán lấy dữ liệu từ OpenStreetMap contributors (giấy phép ODbL). Giờ theo múi giờ Việt Nam. <button type="button" class="lnk" id="privBtn">Quy định và quyền riêng tư</button></footer>
 </main>
 
 <div class="legacy" hidden>
@@ -838,7 +836,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     return '<article class="card c-'+p.cat+(s.open?'':' is-closed')+(full?' full':'')+'" data-card="'+p.i+'" tabindex="'+(full?'-1':'0')+'">'+
       '<div class="band"><span>'+esc(catLabel[p.cat]||'')+'</span><span class="pill '+cls+'"><i></i>'+esc(s.label)+'</span></div><div class="cbody">'+
       photoHTML(p)+
-      '<div class="ttl"><h3>'+esc(p.name)+'</h3>'+heartBtn(p)+'</div><p class="meta"><span>'+catEmoji(p)+' '+esc(catName(p))+'</span></p>'+stBadge(p)+osmBadge(p)+ratingLine(p)+
+      '<div class="ttl"><h3>'+esc(p.name)+'</h3>'+heartBtn(p)+'</div><p class="meta"><span>'+catEmoji(p)+' '+esc(catName(p))+'</span></p>'+stBadge(p)+ratingLine(p)+
       '<p class="addr">'+(x.d!=null?'<span class="km num">'+fmtKm(x.d)+'</span> ':'')+placeLine(p)+'</p>'+
       '<div class="hrs"><b>'+esc(s.main)+'</b><span>'+esc(s.sub)+'</span></div>'+stripHTML(p)+liveHTML(p)+
       hitsHTML(p)+menuHTML(p)+
@@ -1221,7 +1219,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     if(loc){c=[loc.lat,loc.lng];label='vị trí của bạn';}
     else if(state.prov&&state.dist&&CENTER[state.prov+'|'+state.dist]){c=CENTER[state.prov+'|'+state.dist];label=state.dist;}
     if(!c){toast('Bật vị trí hoặc chọn một khu vực ở thanh bên trước, rồi bấm lại');return;}
-    osmBusy=true;var btn=$('osmBtn');btn.disabled=true;btn.textContent='Đang tải quán thật...';
+    osmBusy=true;var btn=$('osmBtn');btn.disabled=true;btn.textContent='Đang tải quán...';
     osmFetch(osmQuery(c[0],c[1],2500),0).then(function(js){
       var rows=(js.elements||[]).map(osmRow).filter(Boolean),seen={};
       osmRows.forEach(function(r){seen[r.id]=1;});
@@ -1230,18 +1228,12 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
       try{localStorage.setItem(OSM_KEY,JSON.stringify(osmRows));}catch(e){}
       var n=addOsm(rows),ph=rows.filter(function(r){return r.ph;}).length;
       view.auto=true;render();
-      toast(rows.length?'Thêm '+n+' quán thật quanh '+label+', '+ph+' quán có ảnh':'Không thấy quán nào quanh '+label+' trên OpenStreetMap');
+      toast(rows.length?'Thêm '+n+' quán quanh '+label+', '+ph+' quán có ảnh':'Không thấy quán nào quanh '+label+' trên OpenStreetMap');
     }).catch(function(){
       toast('Không tải được dữ liệu từ OpenStreetMap. Kiểm tra mạng rồi thử lại sau ít phút');
-    }).then(function(){osmBusy=false;btn.disabled=false;btn.textContent='Nạp quán thật quanh đây';});
+    }).then(function(){osmBusy=false;btn.disabled=false;btn.textContent='Nạp thêm quán quanh đây';});
   }
   $('osmBtn').addEventListener('click',loadOsm);
-  $('fReal').addEventListener('change',function(){state.real=this.checked;render();});
-  function osmBadge(p){
-    if(!p.osm)return '';
-    var ty={n:'node',w:'way',r:'relation'}[p.osmid.charAt(0)];
-    return '<p class="osmtag">Quán thật, dữ liệu OpenStreetMap <a href="https://www.openstreetmap.org/'+ty+'/'+esc(p.osmid.slice(1))+'" target="_blank" rel="noopener noreferrer">Nguồn</a></p>';
-  }
   document.addEventListener('error',function(e){
     var t=e.target;
     if(t&&t.tagName==='IMG'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('ph')&&!t.parentNode.classList.contains('empty-ph')){
@@ -1634,7 +1626,6 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     var list=all.filter(function(x){
       var p=x.p;
       if(state.fav&&!isFav(p))return false;
-      if(state.real&&!p.osm)return false;
       if(state.prov&&p.prov!==state.prov)return false;
       if(state.dist&&p.dist!==state.dist)return false;
       if(state.ward&&p.ward!==state.ward)return false;
@@ -1682,7 +1673,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     document.querySelectorAll('[data-nav]').forEach(function(b){b.setAttribute('aria-pressed',String(!!navOn[b.dataset.nav]));});
 
     $('fOpen').checked=state.openOnly;$('f247').checked=state.h24;$('fLate').checked=state.late;
-    $('sort').value=state.sort;$('fFav').checked=state.fav;$('fReal').checked=!!state.real;uiExtras(all,now);
+    $('sort').value=state.sort;$('fFav').checked=state.fav;uiExtras(all,now);
     $('count').textContent=list.length+' địa điểm, '+list.filter(function(x){return x.s.open;}).length+' đang mở';
     $('vList').setAttribute('aria-pressed',String(mode==='list'));
     $('vMap').setAttribute('aria-pressed',String(mode==='map'));
@@ -2366,7 +2357,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     if(kind==='register'){
       var name=($('aeName').value||'').trim(),role=form.querySelector('input[name="arole"]:checked');
       if(!name){err.textContent='Hãy nhập tên hiển thị.';return;}
-      r=await sb.auth.signUp({email:email,password:pw,options:{data:{name:name,req:role&&role.value==='chu_quan'?'1':'0'},emailRedirectTo:location.href.split('#')[0]}});
+      r=await sb.auth.signUp({email:email,password:pw,options:{data:{name:name,req:role&&role.value==='chu_quan'?'1':'0',agreed_terms:'1',agreed_at:new Date().toISOString()},emailRedirectTo:location.href.split('#')[0]}});
       if(!r.error&&!r.data.session){err.textContent='Hãy mở email để xác nhận (kiểm tra cả mục Thư rác), rồi đăng nhập.';return;}
     }else r=await sb.auth.signInWithPassword({email:email,password:pw});
     if(r.error){err.textContent='Không được: '+r.error.message;return;}
@@ -2411,8 +2402,8 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
       if(reg)h+='<div class="f"><label for="aeName">Tên hiển thị</label><input type="text" id="aeName" maxlength="30" autocomplete="nickname"></div>';
       h+='<div class="f"><label for="aeMail">Email</label><input type="email" id="aeMail" autocomplete="email"></div>';
       h+='<div class="f"><label for="aePass">Mật khẩu</label><input type="password" id="aePass" autocomplete="'+(reg?'new-password':'current-password')+'"></div>';
-      if(reg)h+='<fieldset class="f up"><legend>Bạn là</legend><label class="tgl"><input type="radio" name="arole" value="khach" checked> Khách đi tìm chỗ</label><label class="tgl"><input type="radio" name="arole" value="chu_quan"> Chủ quán, muốn đăng địa điểm</label></fieldset><details><summary>Xem quy định và quyền riêng tư</summary>'+privHTML()+'</details><label class="tgl"><input type="checkbox" id="aOk"> Tôi đã đọc và đồng ý</label>';
-      h+='<p class="aerr" id="aErr" role="alert"></p><button type="submit" class="btn red" style="width:100%">'+(reg?'Tạo tài khoản':'Đăng nhập')+'</button>'+(sb&&!reg?'<button type="button" class="lnk" data-forgot="1">Quên mật khẩu?</button>':'')+'</form>';
+      if(reg)h+='<fieldset class="f up"><legend>Bạn là</legend><label class="tgl"><input type="radio" name="arole" value="khach" checked> Khách đi tìm chỗ</label><label class="tgl"><input type="radio" name="arole" value="chu_quan"> Chủ quán, muốn đăng địa điểm</label></fieldset><details><summary>Xem quy định và quyền riêng tư</summary>'+privHTML()+'</details><label class="tgl"><input type="checkbox" id="aOk" aria-required="true"> Tôi đã đọc và đồng ý với Quy định và Quyền riêng tư (bắt buộc để đăng ký)</label>';
+      h+='<p class="aerr" id="aErr" role="alert"></p><button type="submit" id="aSubmit" class="btn red" style="width:100%"'+(reg?' disabled':'')+'>'+(reg?'Tạo tài khoản':'Đăng nhập')+'</button>'+(sb&&!reg?'<button type="button" class="lnk" data-forgot="1">Quên mật khẩu?</button>':'')+'</form>';
       if(!sb)h+='<p class="hint"><b>Chế độ thử.</b> Tài khoản chỉ lưu trong trình duyệt này.</p>';
     }else{
       h+='<div class="prof"><span class="av">'+esc((me.name||'?').trim().charAt(0).toUpperCase())+'</span><div><b>'+esc(me.name)+'</b><span class="role">'+roleLabel(me.role)+'</span><div class="muted">'+esc(me.email)+'</div></div></div>';
@@ -2473,6 +2464,9 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
     if(t.dataset.ownno){ownerDecide(t.dataset.ownno,false);return;}
     if(t.dataset.aedit!==undefined){closeAcct();openEditor(Number(t.dataset.aedit));return;}
   });
+  $('acctBody').addEventListener('change',function(e){
+    if(e.target&&e.target.id==='aOk'){var sbm=$('aSubmit');if(sbm)sbm.disabled=!e.target.checked;}
+  });
   $('acctBody').addEventListener('submit',async function(e){
     e.preventDefault();
     var f=e.target,kind=f.dataset.kind,err=$('aErr');
@@ -2494,7 +2488,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
       if(!name){err.textContent='Hãy nhập tên hiển thị.';return;}
       if(users.some(function(u){return u.email===email;})){err.textContent='Email này đã có tài khoản. Hãy đăng nhập.';return;}
       var r=f.querySelector('input[name="arole"]:checked');
-      var u={id:newId(),email:email,name:name.slice(0,30),role:'khach',req:(r&&r.value==='chu_quan')?1:0,pw:hp};
+      var u={id:newId(),email:email,name:name.slice(0,30),role:'khach',req:(r&&r.value==='chu_quan')?1:0,pw:hp,agreed:Date.now()};
       users.push(u);saveUsers();setMe(u);acctMsg='';renderAcct();toast('Chào '+u.name+', tài khoản đã tạo');
     }else{
       var found=users.filter(function(x){return x.email===email;})[0];
