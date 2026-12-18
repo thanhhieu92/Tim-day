@@ -334,37 +334,6 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(2.1rem,5.2vw,3.5re
 .more{display:flex;justify-content:center;margin:24px 0 8px}.more .btn{padding:13px 28px;font-size:1rem}
 
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.quick .btn{background:var(--surface);color:var(--ink)}.livebox{margin:8px 0}.livebox p{margin:0 0 6px}
-
-/* ===== Giao diện "phố đêm" (xóa khối này để về giao diện cũ) ===== */
-:root:root:root{color-scheme:dark;
---bg:#06151A;--surface:#0E252B;--ink:#EAF8F5;--muted:#9DBCB8;--line:#1F434A;--card-bd:#1F434A;
---red:#FFB547;--on-red:#241600;--link:#62EBD1;--focus:#FFB547;
---rail:#0A2026;--rail-ink:#EAF8F5;--rail-mute:#9DBCB8;--rail-line:#1F434A;--mint:#2BE3BE;--sun:#FFB547;
---ok-bg:#0F3D32;--ok:#6FF0C8;--warn-bg:#46340C;--warn:#FFD27A;--off-bg:#1B3238;--off:#A9C3C0;
---band-off:#4F6F73;--shadow:0 16px 36px -20px #000;
---display:"Be Vietnam Pro",system-ui,sans-serif}
-body{background:radial-gradient(900px 500px at 85% 0,rgba(26,188,156,.20),transparent 70%),radial-gradient(700px 420px at 0 260px,rgba(255,181,71,.10),transparent 70%),var(--bg);background-repeat:no-repeat}
-.hero{position:relative;background:none;border-radius:0;padding:clamp(20px,5vw,56px) 0}
-.hero h1{font-weight:800;font-size:clamp(2.1rem,5.4vw,3.9rem);line-height:1.2;letter-spacing:-.02em;max-width:13em;margin:0;color:#fff;text-shadow:0 0 34px rgba(43,227,190,.35)}
-.search{box-shadow:0 0 0 1px var(--mint),0 0 34px -6px rgba(43,227,190,.55)}
-.hours{filter:drop-shadow(0 0 8px rgba(43,227,190,.4))}
-.sign{display:none}
-.chip{background:linear-gradient(160deg,#122F36,#0B1F25);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);transition:box-shadow .2s}
-.chip:hover{box-shadow:inset 0 0 0 1px var(--mint),0 0 22px -6px rgba(43,227,190,.7)}
-.chip[aria-pressed="true"]{background:linear-gradient(160deg,#1ABC9C,#0F7F75);color:#fff;box-shadow:0 0 24px -4px rgba(43,227,190,.8)}
-.card{border:1px solid var(--line)}.card.full{border:0}
-.card:not(.full):hover{border-color:var(--mint)}
-@media(min-width:700px){
- .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;overflow:visible}
- .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:104px;border-radius:16px;padding:14px 10px;text-align:center;line-height:1.3}
- .chip .ci{font-size:1.9rem}
-}
-@media(min-width:960px){
- .hero h1,.hero .search,.hero .nowline{max-width:640px}
- .sign{display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute;right:24px;top:48px;width:250px;height:190px;border:4px solid var(--sun);border-radius:36px;box-shadow:0 0 36px rgba(255,181,71,.55),inset 0 0 28px rgba(255,181,71,.3);transform:rotate(3deg)}
- .sign b{font:800 3.6rem/1.1 var(--display);color:#FFF3DC;text-shadow:0 0 18px var(--sun)}
- .sign span{font-weight:700;color:var(--sun);font-size:1.15rem}
-}
 </style></head><body>
 <div class="led" aria-hidden="true"><div class="led-track" id="ledTrack"></div></div>
 <header class="top">
@@ -379,7 +348,6 @@ body{background:radial-gradient(900px 500px at 85% 0,rgba(26,188,156,.20),transp
 <main class="page">
   <section class="hero" aria-label="Tìm chỗ đang mở">
     <p class="nowline"><i class="dot"></i><span id="nowText" class="num">Đang tải</span></p>
-    <div class="sign" aria-hidden="true"><b id="signTime">--:--</b><span>Đang mở cửa</span></div>
     <h1 id="h1">Chỗ nào còn mở?</h1>
     <form class="search" id="searchForm" role="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -416,7 +384,6 @@ body{background:radial-gradient(900px 500px at 85% 0,rgba(26,188,156,.20),transp
           <label class="tgl"><input type="checkbox" id="f247"> Chỉ mở 24/7</label>
           <label class="tgl"><input type="checkbox" id="fLate"> Mở khuya, sau 23:00</label>
           <label class="tgl"><input type="checkbox" id="fFav"> Yêu thích của tôi</label>
-          <button type="button" class="btn sm" id="osmBtn">Nạp thêm quán quanh đây</button>
         </div>
       </details>
       <div class="seg" role="group" aria-label="Kiểu hiển thị">
@@ -440,7 +407,7 @@ body{background:radial-gradient(900px 500px at 85% 0,rgba(26,188,156,.20),transp
       <div id="mapSel"></div>
     </div>
   </section>
-  <footer class="note">Một số quán lấy dữ liệu từ OpenStreetMap contributors (giấy phép ODbL). Giờ theo múi giờ Việt Nam. <button type="button" class="lnk" id="privBtn">Quy định và quyền riêng tư</button></footer>
+  <footer class="note">Giờ theo múi giờ Việt Nam. <button type="button" class="lnk" id="privBtn">Quy định và quyền riêng tư</button></footer>
 </main>
 
 <div class="legacy" hidden>
@@ -1151,7 +1118,7 @@ body{background:radial-gradient(900px 500px at 85% 0,rgba(26,188,156,.20),transp
 
   /* ---------- quán thật từ OpenStreetMap (Overpass API, không cần khóa) ---------- */
   var OSM_KEY='conmo.osm1',osmRows=[],osmBusy=false;
-  try{osmRows=JSON.parse(localStorage.getItem(OSM_KEY)||'[]');if(!Array.isArray(osmRows))osmRows=[];}catch(e){osmRows=[];}
+  try{localStorage.removeItem(OSM_KEY);}catch(e){} /* đã bỏ quán nạp từ OpenStreetMap */
   var DOWM={mo:1,tu:2,we:3,th:4,fr:5,sa:6,su:0};
   function parseOH(s){
     if(!s)return null;
@@ -1266,7 +1233,6 @@ body{background:radial-gradient(900px 500px at 85% 0,rgba(26,188,156,.20),transp
       toast('Không tải được dữ liệu từ OpenStreetMap. Kiểm tra mạng rồi thử lại sau ít phút');
     }).then(function(){osmBusy=false;btn.disabled=false;btn.textContent='Nạp thêm quán quanh đây';});
   }
-  $('osmBtn').addEventListener('click',loadOsm);
   document.addEventListener('error',function(e){
     var t=e.target;
     if(t&&t.tagName==='IMG'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('ph')&&!t.parentNode.classList.contains('empty-ph')){
@@ -1553,6 +1519,7 @@ body{background:radial-gradient(900px 500px at 85% 0,rgba(26,188,156,.20),transp
     openDet(l[Math.floor(Math.random()*l.length)].p.i);
   }
   $('pickBtn').addEventListener('click',pickForMe);
+  document.addEventListener('pointerdown',function(e){var f=$('filt');if(f.open&&!f.contains(e.target))f.open=false;});
 
   /* ---------- báo sai, quên mật khẩu, quyền riêng tư ---------- */
   var CONTACT='admintimday.vn@gmail.com';  /* email liên hệ công khai, không nên dùng email đăng nhập quản trị */
@@ -1591,7 +1558,7 @@ body{background:radial-gradient(900px 500px at 85% 0,rgba(26,188,156,.20),transp
     $('acctBody').innerHTML='<form id="newPwForm"><div class="f"><label for="newPw">Mật khẩu mới (ít nhất 8 ký tự)</label><input type="password" id="newPw" autocomplete="new-password"></div><p class="aerr" id="aErr" role="alert"></p><button type="submit" class="btn red">Lưu mật khẩu</button></form>';
   }
   if(sb)sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY')setTimeout(newPwForm,0);});
-  function privHTML(){return '<p><b>Quy định:</b> chỉ đăng thông tin đúng sự thật và ảnh bạn có quyền dùng; không quảng cáo rác, xúc phạm hay vu khống. Quản trị viên được gỡ nội dung vi phạm.</p>'+'<p><b>Thu thập:</b> email, tên hiển thị, mật khẩu (lưu dạng mã hóa) và nội dung bạn gửi (quán, ảnh, đánh giá, báo cáo, yêu cầu nhận quán kèm thông tin xác minh). Dữ liệu lưu trên Supabase.</p><p><b>Ai thấy:</b> tên, đánh giá và quán đã duyệt là công khai. Email và thông tin xác minh nhận quán chỉ bạn và quản trị viên xem được.</p><p><b>Vị trí:</b> chỉ dùng khi bạn cho phép, trang không lưu lên máy chủ của mình. Khi tải bản đồ hoặc quán quanh bạn, khu vực hoặc tọa độ được gửi tới OpenFreeMap và OpenStreetMap.</p><p><b>Xóa dữ liệu:</b> liên hệ '+esc(CONTACT||'quản trị viên trang web')+'.</p>';}
+  function privHTML(){return '<p><b>Quy định:</b> chỉ đăng thông tin đúng sự thật và ảnh bạn có quyền dùng; không quảng cáo rác, xúc phạm hay vu khống. Quản trị viên được gỡ nội dung vi phạm.</p>'+'<p><b>Thu thập:</b> email, tên hiển thị, mật khẩu (lưu dạng mã hóa) và nội dung bạn gửi (quán, ảnh, đánh giá, báo cáo, yêu cầu nhận quán kèm thông tin xác minh). Dữ liệu lưu trên Supabase.</p><p><b>Ai thấy:</b> tên, đánh giá và quán đã duyệt là công khai. Email và thông tin xác minh nhận quán chỉ bạn và quản trị viên xem được.</p><p><b>Vị trí:</b> chỉ dùng khi bạn cho phép, trang không lưu lên máy chủ của mình. Khi tải bản đồ, khu vực hoặc tọa độ được gửi tới OpenFreeMap và OpenStreetMap.</p><p><b>Xóa dữ liệu:</b> liên hệ '+esc(CONTACT||'quản trị viên trang web')+'.</p>';}
   $('privBtn').addEventListener('click',function(){
     openBox('Quy định và quyền riêng tư',privHTML());
   });
@@ -2611,5 +2578,4 @@ body{background:radial-gradient(900px 500px at 85% 0,rgba(26,188,156,.20),transp
   setInterval(render,60000);
 })();
 </script>
-<script>(function(){var c=document.getElementById('clock'),t=document.getElementById('signTime');function u(){var m=c.textContent.match(/\d{1,2}:\d{2}/);if(m)t.textContent=m[0];}new MutationObserver(u).observe(c,{childList:true,subtree:true,characterData:true});u();})();</script>
 </body></html>
